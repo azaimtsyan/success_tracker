@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AVX Success">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>AVX Daily Success Report</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e5e7eb; --dark:#2b2f38; --green:#2e9e5b; --amber:#d9971f;
+    --red:#d3453c; --gray:#c7cbd1;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{overscroll-behavior-y:none;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 calc(16px + var(--safe-right)) calc(32px + var(--safe-bottom)) calc(16px + var(--safe-left));}
+  a{color:inherit;}
+
+  /* Header */
+  header{
+    position:sticky; top:0; z-index:20; background:rgba(244,245,247,0.92); backdrop-filter:blur(6px);
+    padding:calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) 10px calc(16px + var(--safe-left));
+    border-bottom:1px solid var(--line);
+  }
+  .header-row{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; max-width:1080px; margin:0 auto;}
+  h1{font-size:17px; margin:0 0 2px;}
+  .sub{color:var(--muted); font-size:12px;}
+  .mode-pill{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; margin-left:6px;}
+  .mode-cloud{background:#e6f6ec; color:var(--green);}
+  .mode-local{background:#eef0f3; color:var(--muted);}
+  .user-chip{display:flex; align-items:center; gap:8px; font-size:12.5px; flex-shrink:0;}
+  .avatar{width:28px; height:28px; border-radius:50%; background:var(--dark); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;}
+  .email-txt{max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted);}
+
+  .quick-nav{display:flex; gap:6px; overflow-x:auto; margin-top:10px; padding-bottom:2px; max-width:1080px; margin-left:auto; margin-right:auto; scrollbar-width:none;}
+  .quick-nav::-webkit-scrollbar{display:none;}
+  .quick-nav a{
+    flex-shrink:0; font-size:12.5px; font-weight:600; padding:7px 13px; border-radius:20px; background:#fff;
+    border:1px solid var(--line); color:var(--muted); text-decoration:none; scroll-snap-align:start;
+  }
+
+  main{padding-top:16px;}
+  section{scroll-margin-top:120px; margin-bottom:22px;}
+
+  /* Cards & grids */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px;}
+  .card h2{font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 14px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:820px){ .grid2{grid-template-columns:1fr;} }
+
+  .metric-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+  @media (max-width:640px){ .metric-grid{grid-template-columns:repeat(2,1fr);} }
+  .metric-card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; text-align:center;}
+  .metric-num{font-size:20px; font-weight:800;}
+  .metric-label{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; margin-top:2px;}
+
+  .quarter-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px;}
+  @media (max-width:640px){ .quarter-grid{grid-template-columns:repeat(2,1fr);} }
+  .quarter-card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; cursor:pointer;}
+  .quarter-card:active{background:var(--bg);}
+  .quarter-title{font-size:12px; font-weight:700; margin-bottom:6px;}
+  .quarter-sub{font-size:10.5px; color:var(--muted); margin-top:4px;}
+
+  /* Form */
+  label.field{display:block; font-size:12px; color:var(--muted); margin-bottom:4px;}
+  input[type=date], input[type=email], input[type=password], textarea{
+    width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:8px;
+    font-size:16px; font-family:inherit; color:var(--ink); background:#fff;
+  }
+  textarea{resize:vertical; min-height:60px;}
+  .radio-row, .check-row{display:flex; align-items:flex-start; gap:10px; padding:10px 4px; font-size:15px; cursor:pointer; min-height:44px; border-radius:8px;}
+  .radio-row:active, .check-row:active{background:#f4f5f7;}
+  .radio-row input, .check-row input{margin-top:3px; width:18px; height:18px; flex-shrink:0;}
+  .reasons{margin-left:2px; padding-left:12px; border-left:2px solid var(--line); margin-top:4px; display:none;}
+  .reasons.show{display:block;}
+  .btn{
+    background:var(--dark); color:#fff; border:none; border-radius:8px; padding:12px 18px;
+    font-size:15px; cursor:pointer; font-weight:600; min-height:44px;
+  }
+  .btn:hover{opacity:.9;}
+  .btn.secondary{background:#fff; color:var(--ink); border:1px solid var(--line);}
+  .btn.danger{background:#fff; color:var(--red); border:1px solid #f3c9c6;}
+  .btn.block{width:100%;}
+  .btn:disabled{opacity:.5; cursor:not-allowed;}
+  .row-between{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;}
+  .toolbar{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
+  .edit-banner{
+    display:none; align-items:center; justify-content:space-between; background:#eef2ff; border:1px solid #c7d2fe;
+    color:#3730a3; border-radius:8px; padding:9px 12px; font-size:12.5px; margin-bottom:12px; gap:8px;
+  }
+  .edit-banner.show{display:flex;}
+  .edit-banner button{background:none; border:none; color:#3730a3; font-weight:700; cursor:pointer; font-size:12px; text-decoration:underline;}
+
+  /* Calendar */
+  .month-nav{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .month-nav button{background:none; border:1px solid var(--line); border-radius:6px; width:32px; height:32px; cursor:pointer; font-size:15px;}
+  .today-btn{width:auto !important; padding:0 12px; font-size:12px; font-weight:600;}
+  .month-title{font-weight:700; font-size:14px; min-width:120px; text-align:center;}
+  .stat-badge{display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:20px; font-size:12.5px; font-weight:700;}
+  .stat-100{background:#e6f6ec; color:var(--green);}
+  .stat-progress{background:#fdf3e2; color:var(--amber);}
+  .stat-broken{background:#fbe9e8; color:var(--red);}
+  .stat-sub{font-size:11.5px; color:var(--muted); margin-top:4px;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:12px;}
+  .cal-dow{font-size:10px; color:var(--muted); text-align:center; font-weight:600;}
+  .cal-day{
+    aspect-ratio:1; border-radius:7px; display:flex; align-items:center; justify-content:center;
+    font-size:13px; cursor:pointer; border:1px solid var(--line); color:var(--ink); min-height:32px;
+  }
+  .cal-day.empty{visibility:hidden; cursor:default;}
+  .cal-day.yes{background:var(--green); color:#fff; border-color:var(--green);}
+  .cal-day.excused{background:var(--amber); color:#fff; border-color:var(--amber);}
+  .cal-day.no{background:var(--red); color:#fff; border-color:var(--red);}
+  .cal-day.blank{background:#fff; color:var(--muted);}
+  .cal-day.future{background:#fafafa; color:#d4d6da; cursor:not-allowed; border-style:dashed;}
+  .cal-day.today{outline:2px solid var(--dark); outline-offset:1px;}
+  .legend{display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; font-size:11px; color:var(--muted);}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+
+  .year-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  @media (max-width:640px){ .year-grid{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:420px){ .year-grid{grid-template-columns:repeat(2,1fr);} }
+  .year-month{border:1px solid var(--line); border-radius:9px; padding:9px; cursor:pointer; background:#fff;}
+  .year-month:active{background:#f4f5f7;}
+  .year-month .ym-title{font-size:11.5px; font-weight:700; margin-bottom:5px;}
+
+  .history{max-height:280px; overflow-y:auto; font-size:13px;}
+  .hist-row{display:flex; justify-content:space-between; align-items:center; padding:9px 2px; border-bottom:1px solid var(--line); gap:8px;}
+  .hist-row:last-child{border-bottom:none;}
+  .hist-row button{background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline; padding:4px;}
+  .tag{font-size:10px; padding:2px 7px; border-radius:10px; font-weight:700; white-space:nowrap;}
+  .tag.yes{background:#e6f6ec; color:var(--green);}
+  .tag.excused{background:#fdf3e2; color:var(--amber);}
+  .tag.no{background:#fbe9e8; color:var(--red);}
+
+  /* Auth */
+  .auth-wrap{max-width:380px; margin:60px auto; padding:0 8px;}
+  .google-btn{
+    display:flex; align-items:center; justify-content:center; gap:10px; width:100%; background:#fff;
+    border:1px solid var(--line); border-radius:8px; padding:12px; font-size:14.5px; font-weight:600;
+    cursor:pointer; color:var(--ink); min-height:44px;
+  }
+  .google-btn:hover{background:#f8f8f8;}
+  .divider{display:flex; align-items:center; gap:10px; margin:16px 0; color:var(--muted); font-size:12px;}
+  .divider::before, .divider::after{content:""; flex:1; height:1px; background:var(--line);}
+  .auth-toggle{display:flex; gap:8px; margin-bottom:14px;}
+  .auth-toggle button{flex:1; background:#fff; border:1px solid var(--line); border-radius:8px; padding:9px; font-size:13px; font-weight:600; cursor:pointer; color:var(--muted);}
+  .auth-toggle button.active{background:var(--dark); color:#fff; border-color:var(--dark);}
+  .auth-error{color:var(--red); font-size:12.5px; margin-top:8px; min-height:14px;}
+  .auth-msg{color:var(--green); font-size:12.5px; margin-top:8px; min-height:14px;}
+  .forgot-link{font-size:12px; color:var(--muted); text-decoration:underline; cursor:pointer; display:inline-block; margin-top:10px;}
+  .local-note{font-size:11.5px; color:var(--muted); background:#eef0f3; border-radius:8px; padding:8px 12px; margin-bottom:16px;}
+
+  #toast{
+    position:fixed; bottom:calc(20px + var(--safe-bottom)); left:50%; transform:translateX(-50%); background:var(--dark); color:#fff;
+    padding:10px 18px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:50; max-width:90vw; text-align:center;
+  }
+  #toast.show{opacity:1;}
+  #loadingOverlay{
+    position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center;
+    font-size:14px; color:var(--muted); z-index:100;
+  }
+  @media (max-width:480px){
+    h1{font-size:16px;}
+    .card{padding:14px;}
+    .cal-day{font-size:11.5px;}
+    .month-title{font-size:13px; min-width:100px;}
+    .metric-num{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+<div id="loadingOverlay">Loading…</div>
+
+<header id="appHeader" style="display:none;">
+  <div class="header-row">
+    <div>
+      <h1>AVX Daily Success Report <span id="modePill" class="mode-pill mode-cloud" style="display:none;"></span></h1>
+    </div>
+    <div class="user-chip" id="userChip"></div>
+  </div>
+  <nav class="quick-nav" id="quickNav" style="display:none;">
+    <a href="#section-today">Today</a>
+    <a href="#section-calendar">Calendar</a>
+    <a href="#section-stats">Stats</a>
+    <a href="#section-history">History</a>
+  </nav>
+</header>
+
+<!-- LOGIN GATE -->
+<div id="loginGate" style="display:none;">
+  <div class="wrap">
+    <div class="auth-wrap card">
+      <h2 style="margin-bottom:6px;">Sign in</h2>
+      <p class="sub" style="margin:0 0 16px;">Your daily entries sync to the cloud once you're signed in.</p>
+
+      <button class="google-btn" id="googleBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.03l2.99-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.97l2.99 2.33C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">or use email</div>
+
+      <div class="auth-toggle">
+        <button type="button" id="toggleSignin" class="active">Sign in</button>
+        <button type="button" id="toggleSignup">Create account</button>
+      </div>
+
+      <label class="field">Email</label>
+      <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email">
+      <div style="height:10px;"></div>
+      <label class="field">Password</label>
+      <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
+
+      <button class="btn block" id="authSubmit" style="margin-top:14px;">Sign in</button>
+      <div style="text-align:center;">
+        <span class="forgot-link" id="forgotLink">Forgot password?</span>
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="app" style="display:none;">
+<div class="wrap">
+<main>
+
+  <!-- QUICK STATS -->
+  <div class="metric-grid" style="margin-bottom:20px;">
+    <div class="metric-card"><div class="metric-num" id="statToday">—</div><div class="metric-label">Today</div></div>
+    <div class="metric-card"><div class="metric-num" id="statStreak">0</div><div class="metric-label">Current streak</div></div>
+    <div class="metric-card"><div class="metric-num" id="statMonthPct">0%</div><div class="metric-label">This month</div></div>
+    <div class="metric-card"><div class="metric-num" id="statYearPct">0%</div><div class="metric-label">This year</div></div>
+  </div>
+
+  <!-- ENTRY -->
+  <section id="section-today">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <h2>Log / edit entry</h2>
+          <div class="edit-banner" id="editBanner">
+            <span id="editBannerText"></span>
+            <button id="deleteEntryBtn">Delete</button>
+          </div>
+
+          <label class="field">Date</label>
+          <input type="date" id="entryDate">
+
+          <div style="margin-top:14px;">
+            <label class="field" style="margin-bottom:6px;">1. Did you complete all your tasks today?</label>
+            <label class="radio-row"><input type="radio" name="status" value="yes" id="statusYes"> Yes — all reminders / calendar tasks done</label>
+            <label class="radio-row"><input type="radio" name="status" value="no" id="statusNo"> No — some skipped (tick a reason below)</label>
+          </div>
+
+          <div class="reasons" id="reasonsBlock">
+            <label class="field" style="margin:8px 0 4px;">2. If skipped, valid reason(s):</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Sick"> Sick</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Medical appointment"> Medical / dental appointment</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Travel"> Travel</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Urgent help"> Urgent help (helping a family member)</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Bereavement"> Bereavement</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Security"> Security</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Risk minimisation"> Risk minimisation</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Technical outage"> Technical / connectivity outage</label>
+            <label class="check-row"><input type="checkbox" class="reason" value="Approved leave"> Approved leave / holiday</label>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label class="field">3. Notes (optional)</label>
+            <textarea id="notes" placeholder="Anything worth recording..."></textarea>
+          </div>
+
+          <div class="toolbar">
+            <button class="btn" id="saveBtn">Save entry</button>
+            <button class="btn secondary" id="clearBtn">Clear form</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Backup &amp; restore</h2>
+          <p class="sub" id="lastBackupNote" style="margin:0 0 12px;">No backup downloaded yet.</p>
+
+          <button class="btn block" id="exportBtn">Download backup</button>
+          <div class="toolbar" style="margin-top:8px;">
+            <button class="btn secondary" id="exportCsvBtn">Also export CSV (read-only)</button>
+            <label class="btn secondary" style="display:inline-block; cursor:pointer; text-align:center;">
+              Restore from backup <input type="file" id="importFile" accept=".json" style="display:none;">
+            </label>
+          </div>
+
+          <div id="restorePreview" style="display:none; margin-top:14px; background:#fdf3e2; border:1px solid #f3d9a6; border-radius:8px; padding:12px;">
+            <p id="restoreSummary" style="font-size:13px; margin:0 0 10px; color:var(--ink);"></p>
+            <div class="toolbar" style="margin-top:0;">
+              <button class="btn secondary" id="restoreMergeBtn">Merge with current data</button>
+              <button class="btn danger" id="restoreReplaceBtn">Replace all data</button>
+              <button class="btn secondary" id="restoreCancelBtn">Cancel</button>
+            </div>
+            <p style="font-size:11.5px; color:var(--muted); margin:8px 0 0;">Merge keeps your current entries and adds/overwrites only the dates in this backup. Replace deletes everything first, so the app matches the backup exactly — use this after data loss or moving to a new hosting/database.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="section-history">
+          <h2>Recent entries</h2>
+          <div class="history" id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="section-calendar">
+    <div class="card">
+      <div class="row-between">
+        <h2 style="margin:0;">Calendar</h2>
+        <div class="month-nav">
+          <button id="prevMonth" aria-label="Previous month">‹</button>
+          <div class="month-title" id="monthTitle"></div>
+          <button id="nextMonth" aria-label="Next month">›</button>
+          <button id="todayBtn" class="today-btn">Today</button>
+        </div>
+      </div>
+      <div class="row-between" style="margin-top:10px;">
+        <span id="statBadge" class="stat-badge"></span>
+        <span id="statCount" style="font-size:12px; color:var(--muted);"></span>
+      </div>
+      <div class="stat-sub" id="statSub"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#2e9e5b;"></span> Yes</span>
+        <span><span class="dot" style="background:#d9971f;"></span> No (excused)</span>
+        <span><span class="dot" style="background:#d3453c;"></span> No (unexcused)</span>
+        <span><span class="dot" style="background:#fff; border:1px solid #c7cbd1;"></span> No entry</span>
+        <span><span class="dot" style="background:#fafafa; border:1px dashed #d4d6da;"></span> Future (locked)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS: QUARTERS + YEAR -->
+  <section id="section-stats">
+    <div class="card">
+      <div class="row-between" style="margin-bottom:4px;">
+        <h2 style="margin:0;">Quarterly & yearly overview</h2>
+        <div class="month-nav">
+          <button id="prevYear" aria-label="Previous year">‹</button>
+          <div class="month-title" id="yearTitle"></div>
+          <button id="nextYear" aria-label="Next year">›</button>
+          <button id="thisYearBtn" class="today-btn">This year</button>
+        </div>
+      </div>
+      <div class="quarter-grid" id="quarterGrid" style="margin-top:14px;"></div>
+      <div class="year-grid" id="yearGrid"></div>
+    </div>
+  </section>
+
+</main>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="data.js"></script>
+<script>
+let entries = {};
+let viewYear, viewMonth, statsYear;
+let currentUser = null;
+let authMode = 'signin';
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function fmtISO(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayDate(){ return new Date(); }
+function todayISO(){ return fmtISO(todayDate()); }
+function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
+function isFuture(iso){ return iso > todayISO(); }
+function parseISO(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function classify(e){
+  if(!e) return 'blank';
+  if(e.status==='yes') return 'yes';
+  if(e.status==='no' && (e.reasons||[]).length>0) return 'excused';
+  return 'no';
+}
+function qualifies(cls){ return cls==='yes' || cls==='excused'; }
+
+// Generic range stats, clamped so we never count/require future days.
+function rangeStats(startISO, endISOInclusive){
+  const today = todayISO();
+  const end = endISOInclusive > today ? today : endISOInclusive;
+  if(startISO > end){
+    return {complete:0, total:0, unexcused:0, blank:0, percent:0};
+  }
+  let complete=0, unexcused=0, blank=0, total=0;
+  let d = parseISO(startISO);
+  const endD = parseISO(end);
+  while(d.getTime() <= endD.getTime()){
+    const iso = fmtISO(d);
+    total++;
+    const cls = classify(entries[iso]);
+    if(qualifies(cls)) complete++;
+    else if(cls==='no') unexcused++;
+    else blank++;
+    d.setDate(d.getDate()+1);
+  }
+  return {complete, total, unexcused, blank, percent: total ? Math.round(100*complete/total) : 0};
+}
+
+// Note: when fullyElapsed is true, rangeStats() was never clamped, so
+// stats.total already equals the full period length — no separate
+// "days in period" calculation needed (and no DST-sensitive date math).
+function badgeFor(stats, fullyElapsed){
+  if(stats.unexcused>0){
+    return {cls:'stat-broken', text: stats.percent+'% success', sub: stats.unexcused+' unexcused day'+(stats.unexcused>1?'s':'')+' — breaks 100%'};
+  }
+  if(fullyElapsed && stats.total>0 && stats.blank===0 && stats.complete===stats.total){
+    return {cls:'stat-100', text:'100% success', sub:'Every day complete'};
+  }
+  if(stats.total===0){
+    return {cls:'stat-progress', text:'—', sub:'No days yet'};
+  }
+  return {cls:'stat-progress', text: stats.percent+'% success', sub: stats.blank>0 ? stats.blank+' day'+(stats.blank>1?'s':'')+' not logged yet' : 'On track'};
+}
+
+// ---------------- AUTH UI ----------------
+function setAuthMode(mode){
+  authMode = mode;
+  document.getElementById('toggleSignin').classList.toggle('active', mode==='signin');
+  document.getElementById('toggleSignup').classList.toggle('active', mode==='signup');
+  document.getElementById('authSubmit').textContent = mode==='signin' ? 'Sign in' : 'Create account';
+  document.getElementById('authError').textContent = '';
+  document.getElementById('authMsg').textContent = '';
+}
+document.getElementById('toggleSignin').addEventListener('click', ()=>setAuthMode('signin'));
+document.getElementById('toggleSignup').addEventListener('click', ()=>setAuthMode('signup'));
+
+document.getElementById('googleBtn').addEventListener('click', async ()=>{
+  document.getElementById('authError').textContent = '';
+  try{ await AuthStore.signInWithGoogle(); }
+  catch(e){ document.getElementById('authError').textContent = e.message || 'Google sign-in failed.'; }
+});
+
+document.getElementById('authSubmit').addEventListener('click', async ()=>{
+  const email = document.getElementById('authEmail').value.trim();
+  const pw = document.getElementById('authPassword').value;
+  const errEl = document.getElementById('authError');
+  const msgEl = document.getElementById('authMsg');
+  errEl.textContent = ''; msgEl.textContent = '';
+  if(!email || !pw){ errEl.textContent = 'Enter an email and password.'; return; }
+  if(pw.length < 6){ errEl.textContent = 'Password must be at least 6 characters.'; return; }
+  const btn = document.getElementById('authSubmit');
+  btn.disabled = true;
+  try{
+    if(authMode==='signin'){
+      await AuthStore.signInEmail(email, pw);
+    } else {
+      await AuthStore.signUpEmail(email, pw);
+      msgEl.textContent = 'Account created. Check your email to confirm, then sign in.';
+      setAuthMode('signin');
+    }
+  }catch(e){
+    errEl.textContent = e.message || 'Something went wrong.';
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('forgotLink').addEventListener('click', async ()=>{
+  const email = document.getElementById('authEmail').value.trim();
+  const errEl = document.getElementById('authError');
+  const msgEl = document.getElementById('authMsg');
+  errEl.textContent = ''; msgEl.textContent = '';
+  if(!email){ errEl.textContent = 'Enter your email above first.'; return; }
+  try{
+    await AuthStore.resetPassword(email);
+    msgEl.textContent = 'If that email has an account, a reset link was sent.';
+  }catch(e){
+    errEl.textContent = e.message || 'Could not send reset email.';
+  }
+});
+
+function renderUserChip(user){
+  const chip = document.getElementById('userChip');
+  if(user){
+    const initial = (user.email||'?').charAt(0).toUpperCase();
+    chip.innerHTML = '<span class="avatar">'+initial+'</span><span class="email-txt">'+escapeHtml(user.email||'')+'</span>'
+      + '<button class="btn secondary" id="signOutBtn" style="padding:6px 10px; min-height:32px; font-size:12px;">Sign out</button>';
+    document.getElementById('signOutBtn').addEventListener('click', async ()=>{
+      await AuthStore.signOut();
+    });
+  } else {
+    chip.innerHTML = '';
+  }
+}
+
+// ---------------- FORM ----------------
+const entryDate = document.getElementById('entryDate');
+
+function setupDateField(){
+  entryDate.max = todayISO();
+  entryDate.value = todayISO();
+}
+
+document.querySelectorAll('input[name=status]').forEach(r=>{
+  r.addEventListener('change', ()=>{
+    document.getElementById('reasonsBlock').classList.toggle('show', r.value==='no' && r.checked);
+  });
+});
+
+entryDate.addEventListener('change', ()=>{
+  if(isFuture(entryDate.value)){
+    toast("Can't log future dates — resetting to today");
+    entryDate.value = todayISO();
+  }
+  loadFormForDate();
+});
+
+function loadFormForDate(){
+  const d = entryDate.value;
+  const e = entries[d];
+  document.querySelectorAll('input[name=status]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.reason').forEach(c=>c.checked=false);
+  document.getElementById('notes').value = '';
+  document.getElementById('reasonsBlock').classList.remove('show');
+
+  const banner = document.getElementById('editBanner');
+  if(e){
+    document.getElementById(e.status==='yes' ? 'statusYes' : 'statusNo').checked = true;
+    if(e.status==='no'){
+      document.getElementById('reasonsBlock').classList.add('show');
+      (e.reasons||[]).forEach(rv=>{
+        const cb = document.querySelector('.reason[value="'+rv+'"]');
+        if(cb) cb.checked = true;
+      });
+    }
+    document.getElementById('notes').value = e.notes || '';
+    document.getElementById('editBannerText').textContent = 'Editing existing entry for ' + d;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const d = entryDate.value;
+  if(!d){ toast('Pick a date first'); return; }
+  if(isFuture(d)){ toast("Can't save a future date"); return; }
+  const statusEl = document.querySelector('input[name=status]:checked');
+  if(!statusEl){ toast('Select Yes or No'); return; }
+  const status = statusEl.value;
+  const reasons = status==='no' ? Array.from(document.querySelectorAll('.reason:checked')).map(c=>c.value) : [];
+  const entry = { status, reasons, notes: document.getElementById('notes').value.trim() };
+
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  try{
+    await DataStore.upsert(d, entry);
+    entries[d] = entry;
+    toast('Saved ' + d);
+    renderAll();
+    loadFormForDate();
+  }catch(e){
+    toast('Save failed — check connection');
+  }finally{
+    btn.disabled = false; btn.textContent = 'Save entry';
+  }
+});
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  document.querySelectorAll('input[name=status]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.reason').forEach(c=>c.checked=false);
+  document.getElementById('notes').value = '';
+  document.getElementById('reasonsBlock').classList.remove('show');
+});
+
+document.getElementById('deleteEntryBtn').addEventListener('click', async ()=>{
+  const d = entryDate.value;
+  if(!entries[d]) return;
+  if(!confirm('Delete the entry for '+d+'? This cannot be undone.')) return;
+  try{
+    await DataStore.remove(d);
+    delete entries[d];
+    toast('Deleted ' + d);
+    renderAll();
+    loadFormForDate();
+  }catch(e){
+    toast('Delete failed — check connection');
+  }
+});
+
+// ---------------- Backup / Restore ----------------
+const LAST_BACKUP_KEY = 'dailyTaskSheetLastBackupAt';
+
+function refreshLastBackupNote(){
+  const el = document.getElementById('lastBackupNote');
+  const ts = localStorage.getItem(LAST_BACKUP_KEY);
+  if(!ts){ el.textContent = 'No backup downloaded yet — download one below.'; return; }
+  const days = Math.floor((Date.now() - new Date(ts).getTime()) / 86400000);
+  const when = days===0 ? 'today' : days===1 ? 'yesterday' : days+' days ago';
+  el.textContent = 'Last backup downloaded ' + when + ' · ' + Object.keys(entries).length + ' entries currently stored.';
+}
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const payload = {
+    app: 'avx-daily-success-report',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    entryCount: Object.keys(entries).length,
+    entries: entries
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const stamp = todayISO();
+  downloadBlob(blob, 'avx-daily-success-report-backup-'+stamp+'.json');
+  localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
+  refreshLastBackupNote();
+  toast('Backup downloaded');
+});
+
+document.getElementById('exportCsvBtn').addEventListener('click', ()=>{
+  let rows = [['Date','Status','Reasons','Notes']];
+  Object.keys(entries).sort().forEach(d=>{
+    const e = entries[d];
+    rows.push([d, e.status, (e.reasons||[]).join('; '), (e.notes||'').replace(/\n/g,' ')]);
+  });
+  const csv = rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  downloadBlob(new Blob([csv],{type:'text/csv'}), 'avx-daily-success-report-'+todayISO()+'.csv');
+  toast('CSV exported — for reading only, use "Download backup" (JSON) to restore later');
+});
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+let pendingRestore = null;
+
+function isValidEntry(e){
+  return e && typeof e === 'object' && (e.status==='yes' || e.status==='no');
+}
+
+document.getElementById('importFile').addEventListener('change', (ev)=>{
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let parsed;
+    try{ parsed = JSON.parse(reader.result); }
+    catch(e){ toast('That file is not valid JSON'); ev.target.value=''; return; }
+
+    // Support both the wrapped backup format and a legacy plain date->entry map.
+    const rawEntries = (parsed && typeof parsed==='object' && parsed.entries && typeof parsed.entries==='object')
+      ? parsed.entries
+      : parsed;
+
+    if(!rawEntries || typeof rawEntries !== 'object'){
+      toast("That file doesn't look like a backup"); ev.target.value=''; return;
+    }
+
+    const validDates = Object.keys(rawEntries).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isFuture(d) && isValidEntry(rawEntries[d]));
+    if(validDates.length===0){
+      toast('No usable entries found in that file'); ev.target.value=''; return;
+    }
+    const skipped = Object.keys(rawEntries).length - validDates.length;
+
+    const clean = {};
+    validDates.forEach(d => clean[d] = rawEntries[d]);
+    pendingRestore = clean;
+
+    const sortedDates = validDates.slice().sort();
+    const summary = document.getElementById('restoreSummary');
+    summary.textContent = validDates.length + ' entries found, ' + sortedDates[0] + ' to ' + sortedDates[sortedDates.length-1]
+      + (parsed && parsed.exportedAt ? ' (backup made ' + new Date(parsed.exportedAt).toLocaleDateString() + ')' : '')
+      + (skipped>0 ? ' · ' + skipped + ' row(s) skipped as invalid or future-dated' : '');
+    document.getElementById('restorePreview').style.display = 'block';
+    document.getElementById('restorePreview').scrollIntoView({behavior:'smooth', block:'nearest'});
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+});
+
+document.getElementById('restoreCancelBtn').addEventListener('click', ()=>{
+  pendingRestore = null;
+  document.getElementById('restorePreview').style.display = 'none';
+});
+
+document.getElementById('restoreMergeBtn').addEventListener('click', async ()=>{
+  if(!pendingRestore) return;
+  await applyRestore(pendingRestore, false);
+});
+
+document.getElementById('restoreReplaceBtn').addEventListener('click', async ()=>{
+  if(!pendingRestore) return;
+  if(!confirm('This deletes every entry currently stored and replaces it with the backup. This cannot be undone. Continue?')) return;
+  await applyRestore(pendingRestore, true);
+});
+
+async function applyRestore(imported, replace){
+  const btns = ['restoreMergeBtn','restoreReplaceBtn','restoreCancelBtn'].map(id=>document.getElementById(id));
+  btns.forEach(b=>b.disabled = true);
+  toast(replace ? 'Replacing all data...' : 'Merging backup...');
+  try{
+    if(replace){
+      const toDelete = Object.keys(entries).filter(d => !(d in imported));
+      for(const d of toDelete){
+        await DataStore.remove(d);
+        delete entries[d];
+      }
+    }
+    const dates = Object.keys(imported);
+    for(const d of dates){
+      await DataStore.upsert(d, imported[d]);
+      entries[d] = imported[d];
+    }
+    pendingRestore = null;
+    document.getElementById('restorePreview').style.display = 'none';
+    renderAll();
+    loadFormForDate();
+    refreshLastBackupNote();
+    toast((replace ? 'Replaced with ' : 'Merged ') + dates.length + ' entries');
+  }catch(e){
+    toast('Restore failed partway — check connection and try again');
+  }finally{
+    btns.forEach(b=>b.disabled = false);
+  }
+}
+
+// ---------------- Calendar ----------------
+const DOW = ['S','M','T','W','T','F','S'];
+
+function renderCalendar(){
+  const title = new Date(viewYear, viewMonth, 1).toLocaleString('default',{month:'long', year:'numeric'});
+  document.getElementById('monthTitle').textContent = title;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  DOW.forEach(d=>{
+    const el = document.createElement('div');
+    el.className='cal-dow'; el.textContent=d;
+    grid.appendChild(el);
+  });
+
+  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+  const numDays = daysInMonth(viewYear, viewMonth);
+  for(let i=0;i<firstDow;i++){
+    const el = document.createElement('div');
+    el.className='cal-day empty';
+    grid.appendChild(el);
+  }
+
+  const today = todayISO();
+  for(let day=1; day<=numDays; day++){
+    const iso = viewYear+'-'+pad2(viewMonth+1)+'-'+pad2(day);
+    const future = isFuture(iso);
+    const e = entries[iso];
+    const cls = future ? 'future' : classify(e);
+    const el = document.createElement('div');
+    el.className = 'cal-day ' + cls + (iso===today ? ' today':'');
+    el.textContent = day;
+    el.title = future ? (iso+' — locked (future)') : (iso + (e ? (' — ' + e.status + (e.reasons&&e.reasons.length? ' ('+e.reasons.join(', ')+')':'')) : ' — no entry'));
+    if(!future){
+      el.addEventListener('click', ()=>{
+        entryDate.value = iso;
+        loadFormForDate();
+        document.getElementById('section-today').scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    }
+    grid.appendChild(el);
+  }
+
+  const monthStartISO = viewYear+'-'+pad2(viewMonth+1)+'-01';
+  const monthEndISO = viewYear+'-'+pad2(viewMonth+1)+'-'+pad2(numDays);
+  const stats = rangeStats(monthStartISO, monthEndISO);
+  const fullyElapsed = monthEndISO <= today;
+  const badge = badgeFor(stats, fullyElapsed);
+
+  const badgeEl = document.getElementById('statBadge');
+  badgeEl.className = 'stat-badge ' + badge.cls;
+  badgeEl.textContent = badge.text;
+  document.getElementById('statSub').textContent = badge.sub;
+  document.getElementById('statCount').textContent = stats.complete + '/' + stats.total + ' days logged complete';
+}
+
+document.getElementById('prevMonth').addEventListener('click', ()=>{
+  viewMonth--; if(viewMonth<0){viewMonth=11; viewYear--;}
+  renderCalendar();
+});
+document.getElementById('nextMonth').addEventListener('click', ()=>{
+  viewMonth++; if(viewMonth>11){viewMonth=0; viewYear++;}
+  renderCalendar();
+});
+document.getElementById('todayBtn').addEventListener('click', ()=>{
+  const now = new Date();
+  viewYear = now.getFullYear(); viewMonth = now.getMonth();
+  renderCalendar();
+});
+
+// ---------------- Quarterly + Year ----------------
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function quarterRange(y, q){
+  const startMonth = q*3;
+  const start = y+'-'+pad2(startMonth+1)+'-01';
+  const endMonthDays = daysInMonth(y, startMonth+2);
+  const end = y+'-'+pad2(startMonth+3)+'-'+pad2(endMonthDays);
+  return {start, end};
+}
+
+function renderQuarters(){
+  const grid = document.getElementById('quarterGrid');
+  grid.innerHTML = '';
+  const today = todayISO();
+  for(let q=0; q<4; q++){
+    const {start, end} = quarterRange(statsYear, q);
+    const stats = rangeStats(start, end);
+    const fullyElapsed = end <= today;
+    const badge = badgeFor(stats, fullyElapsed);
+    const el = document.createElement('div');
+    el.className = 'quarter-card';
+    el.innerHTML = '<div class="quarter-title">Q'+(q+1)+' '+statsYear+'</div>'
+      + '<span class="stat-badge '+badge.cls+'">'+badge.text+'</span>'
+      + '<div class="quarter-sub">'+badge.sub+'</div>';
+    el.addEventListener('click', ()=>{
+      viewYear = statsYear; viewMonth = q*3;
+      renderCalendar();
+      document.getElementById('section-calendar').scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    grid.appendChild(el);
+  }
+}
+
+function renderYearGrid(){
+  document.getElementById('yearTitle').textContent = statsYear;
+  const grid = document.getElementById('yearGrid');
+  grid.innerHTML = '';
+  const today = todayISO();
+  for(let m=0; m<12; m++){
+    const start = statsYear+'-'+pad2(m+1)+'-01';
+    const nd = daysInMonth(statsYear, m);
+    const end = statsYear+'-'+pad2(m+1)+'-'+pad2(nd);
+    if(start > today){
+      const el = document.createElement('div');
+      el.className = 'year-month';
+      el.innerHTML = '<div class="ym-title">'+MONTH_NAMES[m]+'</div><span class="stat-badge" style="background:#eef0f3; color:var(--muted);">—</span>';
+      grid.appendChild(el);
+      continue;
+    }
+    const stats = rangeStats(start, end);
+    const fullyElapsed = end <= today;
+    const badge = badgeFor(stats, fullyElapsed);
+    const el = document.createElement('div');
+    el.className = 'year-month';
+    el.innerHTML = '<div class="ym-title">'+MONTH_NAMES[m]+'</div><span class="stat-badge '+badge.cls+'">'+badge.text+'</span>';
+    el.addEventListener('click', ()=>{
+      viewYear = statsYear; viewMonth = m;
+      renderCalendar();
+      document.getElementById('section-calendar').scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    grid.appendChild(el);
+  }
+}
+
+document.getElementById('prevYear').addEventListener('click', ()=>{ statsYear--; renderStatsSection(); });
+document.getElementById('nextYear').addEventListener('click', ()=>{ statsYear++; renderStatsSection(); });
+document.getElementById('thisYearBtn').addEventListener('click', ()=>{ statsYear = new Date().getFullYear(); renderStatsSection(); });
+
+function renderStatsSection(){
+  renderQuarters();
+  renderYearGrid();
+}
+
+// ---------------- Quick stats + streaks ----------------
+function computeStreaks(){
+  let currentStreak = 0;
+  let d = new Date();
+  while(true){
+    const iso = fmtISO(d);
+    const cls = classify(entries[iso]);
+    if(qualifies(cls)){ currentStreak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  let bestStreak = 0, running = 0, prevDate = null;
+  Object.keys(entries).sort().forEach(iso=>{
+    const cls = classify(entries[iso]);
+    if(qualifies(cls)){
+      if(prevDate){
+        const diffDays = Math.round((parseISO(iso) - parseISO(prevDate)) / 86400000);
+        running = diffDays===1 ? running+1 : 1;
+      } else {
+        running = 1;
+      }
+      bestStreak = Math.max(bestStreak, running);
+      prevDate = iso;
+    } else {
+      running = 0; prevDate = null;
+    }
+  });
+  bestStreak = Math.max(bestStreak, currentStreak);
+  return {currentStreak, bestStreak};
+}
+
+function renderQuickStats(){
+  const today = todayISO();
+  const now = new Date();
+
+  const todayCls = classify(entries[today]);
+  const todayLabel = { yes:'Yes', excused:'Excused', no:'No', blank:'Not logged' }[todayCls];
+  document.getElementById('statToday').textContent = todayLabel;
+
+  const {currentStreak} = computeStreaks();
+  document.getElementById('statStreak').textContent = currentStreak;
+
+  const mStart = now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-01';
+  const mEnd = now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(daysInMonth(now.getFullYear(), now.getMonth()));
+  document.getElementById('statMonthPct').textContent = rangeStats(mStart, mEnd).percent + '%';
+
+  const yStart = now.getFullYear()+'-01-01';
+  const yEnd = now.getFullYear()+'-12-31';
+  document.getElementById('statYearPct').textContent = rangeStats(yStart, yEnd).percent + '%';
+}
+
+// ---------------- History ----------------
+function renderHistory(){
+  const list = document.getElementById('historyList');
+  const dates = Object.keys(entries).sort().reverse().slice(0,30);
+  if(dates.length===0){ list.innerHTML = '<div style="color:var(--muted); font-size:13px;">No entries yet.</div>'; return; }
+  list.innerHTML = dates.map(d=>{
+    const e = entries[d];
+    const cls = classify(e);
+    const label = cls==='yes' ? 'Yes' : cls==='excused' ? 'Excused' : 'No';
+    return '<div class="hist-row"><span>'+d+(e.notes? ' — '+escapeHtml(e.notes.slice(0,40)) : '')+'</span>'
+      +'<span style="display:flex; align-items:center; gap:8px;"><span class="tag '+cls+'">'+label+'</span>'
+      +'<button data-date="'+d+'" class="edit-link">Edit</button></span></div>';
+  }).join('');
+  list.querySelectorAll('.edit-link').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      entryDate.value = btn.dataset.date;
+      loadFormForDate();
+      document.getElementById('section-today').scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function renderAll(){
+  renderCalendar();
+  renderStatsSection();
+  renderQuickStats();
+  renderHistory();
+  refreshLastBackupNote();
+}
+
+// ---------------- Boot / Auth flow ----------------
+function showDashboard(user){
+  document.getElementById('loginGate').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('appHeader').style.display = 'block';
+  document.getElementById('quickNav').style.display = 'flex';
+  renderUserChip(user);
+  renderAll();
+  loadFormForDate();
+}
+
+function showLoginGate(){
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('appHeader').style.display = 'block';
+  document.getElementById('quickNav').style.display = 'none';
+  document.getElementById('loginGate').style.display = 'block';
+  const pill = document.getElementById('modePill');
+  pill.style.display = 'none';
+  renderUserChip(null);
+}
+
+async function bootAuthed(session){
+  currentUser = session.user;
+  const client = window.__supabaseClient;
+  DataStore.setSession(client, session.user.id);
+  entries = await DataStore.getAll();
+  const pill = document.getElementById('modePill');
+  pill.textContent = 'cloud synced';
+  pill.className = 'mode-pill mode-cloud';
+  pill.style.display = 'inline-flex';
+  showDashboard(currentUser);
+}
+
+(async function init(){
+  const now = new Date();
+  viewYear = now.getFullYear(); viewMonth = now.getMonth(); statsYear = now.getFullYear();
+  setupDateField();
+
+  let client = null;
+  if(window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase){
+    try{ client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); }
+    catch(e){ console.error('Supabase client init failed', e); }
+  }
+  window.__supabaseClient = client;
+  AuthStore.init(client);
+
+  if(!AuthStore.enabled){
+    DataStore.setSession(null, null);
+    entries = await DataStore.getAll();
+    showDashboard(null);
+  } else {
+    const session = await AuthStore.getSession();
+    if(session){
+      await bootAuthed(session);
+    } else {
+      showLoginGate();
+    }
+    AuthStore.onChange(async (session)=>{
+      if(session){
+        await bootAuthed(session);
+        toast('Signed in');
+      } else {
+        entries = {};
+        DataStore.setSession(null, null);
+        showLoginGate();
+      }
+    });
+  }
+
+  document.getElementById('loadingOverlay').style.display='none';
+})();
+</script>
+</body>
+</html>
